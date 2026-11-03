@@ -20,6 +20,7 @@
   --space-md: 1rem;
   --space-lg: 1.5rem;
   --space-xl: 2rem;
+  --nav-height: 3.5rem;
 
   /* Text scale */
   --text-sm: 1.0rem;
@@ -42,7 +43,13 @@
    GLOBAL
 ============================ */
 * { box-sizing: border-box; }
-html,body,#root { height:100%; }
+html,body { height:100%; }
+#root { min-height:100%; }
+html {
+  scroll-behavior: smooth;
+  /* keep section headings visible below the sticky nav */
+  scroll-padding-top: calc(var(--nav-height) + var(--space-lg));
+}
 body {
   margin: 0;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
@@ -69,8 +76,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-md) 0;
-  margin-bottom: var(--space-xl);
+  /* full-bleed bar; content aligns with the centered .App container */
+  height: var(--nav-height);
+  padding: 0 max(var(--container-padding), calc((100vw - var(--container-max-width)) / 2 + var(--container-padding)));
   background: var(--light);
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 }
@@ -438,3 +446,37 @@ body {
 /* credits */
 .credits { margin: var(--space-lg) 0; text-align:center; font-style:italic; color:var(--muted); font-size: var(--text-sm);}
 
+
+/* zoomable images + lightbox */
+.zoomable { cursor: zoom-in; }
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  background: rgba(0, 0, 0, 0.85);
+  cursor: zoom-out;
+}
+
+.lightbox img {
+  max-width: 75vw;
+  max-height: 75vh;
+  object-fit: contain;
+  border-radius: var(--radius);
+}
+
+.lightbox__close {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-lg);
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 2.5rem;
+  line-height: 1;
+  cursor: pointer;
+}

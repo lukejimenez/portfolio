@@ -1,5 +1,5 @@
 // App.jsx
-import React, { useState } from "react";
+import React, { useState, useRef, useLayoutEffect, useEffect } from "react";
 import "./App.css";
 import { projects } from "./projects";
 
@@ -21,6 +21,8 @@ function ProjectCard({ project, onClick }) {
         className="project-card__img"
         src={project.image}
         alt={project.title}
+        loading="lazy"
+        decoding="async"
       />
       <div className="project-card__overlay">
         <h3 className="project-card__title">{project.title}</h3>
@@ -50,10 +52,59 @@ function ProjectGrid({ projects, onCardClick }) {
 }
 
 /* -------------------------
+   Lightbox
+------------------------- */
+function Lightbox({ image, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      className="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Enlarged image"
+      onClick={onClose}
+    >
+      <button className="lightbox__close" onClick={onClose} aria-label="Close image">
+        ×
+      </button>
+      <img src={image.src} alt={image.alt} />
+    </div>
+  );
+}
+
+/* -------------------------
    Project Detail
 ------------------------- */
 function ProjectDetail({ project, onBack }) {
+  const [zoomed, setZoomed] = useState(null);
   if (!project) return null;
+
+  const zoomProps = (src, alt) => ({
+    src,
+    alt,
+    className: "zoomable",
+    tabIndex: 0,
+    role: "button",
+    onClick: () => setZoomed({ src, alt }),
+    onKeyDown: (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setZoomed({ src, alt });
+      }
+    },
+  });
 
   return (
     <section className="project-detail">
@@ -81,7 +132,7 @@ function ProjectDetail({ project, onBack }) {
         </div>
       ) : project.image ? (
         <div className="image-wrapper">
-          <img src={project.image} alt={`${project.title} preview`} />
+          <img {...zoomProps(project.image, `${project.title} preview`)} />
         </div>
       ) : null}
 
@@ -161,8 +212,9 @@ function ProjectDetail({ project, onBack }) {
             {project.images.map((img, i) => (
               <img
                 key={i}
-                src={img}
-                alt={`${project.title} gallery ${i}`}
+                {...zoomProps(img, `${project.title} gallery ${i}`)}
+                loading="lazy"
+                decoding="async"
               />
             ))}
           </div>
@@ -173,6 +225,8 @@ function ProjectDetail({ project, onBack }) {
       {project.credits && (
         <p className="credits">{project.credits.join(" ")}</p>
       )}
+
+      {zoomed && <Lightbox image={zoomed} onClose={() => setZoomed(null)} />}
     </section>
   );
 }
@@ -183,7 +237,17 @@ function ProjectDetail({ project, onBack }) {
 function Nav() {
   return (
     <nav className="site-nav">
-      <a className="site-nav__brand" href="#hero">Luke Jimenez</a>
+      <a
+        className="site-nav__brand"
+        href="#hero"
+        onClick={(e) => {
+          // scroll-padding would stop short of the top, so scroll there directly
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      >
+        Luke Jimenez
+      </a>
       <div className="site-nav__links">
         <a href="#about">About</a>
         <a href="#experience">Experience</a>
@@ -262,6 +326,8 @@ function About() {
           className="about__photo"
           src={`${import.meta.env.BASE_URL}assets/candid.jpeg`}
           alt="Luke Jimenez"
+          loading="lazy"
+          decoding="async"
         />
       </div>
     </section>
@@ -383,10 +449,24 @@ function Contact() {
 ------------------------- */
 export default function App() {
   const [selectedProject, setSelectedProject] = useState(null);
+  const homeScrollY = useRef(0);
+
+  // Open a project at its top; return to where the homepage was left.
+  // 'instant' overrides the smooth scrolling set in CSS.
+  useLayoutEffect(() => {
+    const top = selectedProject ? 0 : homeScrollY.current;
+    window.scrollTo({ top, behavior: 'instant' });
+  }, [selectedProject]);
+
+  const openProject = (project) => {
+    homeScrollY.current = window.scrollY;
+    setSelectedProject(project);
+  };
 
   return (
+    <>
+    <Nav />
     <div className="App">
-      <Nav />
       {!selectedProject ? (
         <>
           <Hero />
@@ -397,7 +477,7 @@ export default function App() {
             <h2 className="section-title">Projects</h2>
             <ProjectGrid
               projects={projects}
-              onCardClick={setSelectedProject}
+              onCardClick={openProject}
             />
           </section>
           <Contact />
@@ -409,5 +489,6 @@ export default function App() {
         />
       )}
     </div>
+    </>
   );
 }

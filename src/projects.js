@@ -7,7 +7,7 @@ export const projects = [
   {
     id: 1,
     title: 'penPal',
-    image: './assets/penpal/text_removed_head.png',
+    image: './assets/penpal/text_removed_head.webp',
     highlight: "CHI '26 paper",
     description: 'Tendon-driven handheld sketching robot with an independently mobile tip, facilitating a new axis of creative control.',
     creators: [
@@ -22,8 +22,8 @@ export const projects = [
       'Published paper, accepted to CHI 26'
     ],
     images: [
-      './assets/penpal/Artboard 4@2x.png',
-      './assets/penpal/hardware.png',
+      './assets/penpal/Artboard 4@2x.webp',
+      './assets/penpal/hardware.webp',
       './assets/penpal/workspace_labeled.png'
     ],
     video: 'https://www.youtube.com/embed/zhD57fbYj_k?si=1YvVkOAGSRSk6qkR',
@@ -39,7 +39,7 @@ export const projects = [
   {
     id: 2,
     title: "Shape 'n Swarm",
-    image: './assets/shape n swarm/SnS-Header.png',
+    image: './assets/shape n swarm/SnS-Header.webp',
     highlight: "Best Demo Award, UIST '25",
     description:
       'Swarm robotics platform; a physical manifestation of conversational interaction with ChatGPT.',
@@ -57,9 +57,9 @@ export const projects = [
       'Co-authored UIST 25 paper; project received the Best Demo Award.'
     ],
     images: [
-      './assets/shape n swarm/SnS-Header.png',
-      './assets/shape n swarm/User Study - Object Manipulation Task.png',
-      './assets/shape n swarm/Front-end Display.png'
+      './assets/shape n swarm/SnS-Header.webp',
+      './assets/shape n swarm/User Study - Object Manipulation Task.webp',
+      './assets/shape n swarm/Front-end Display.webp'
     ],
     video: 'https://www.youtube.com/embed/5u0M9yL7tyY',
     publication: {
@@ -99,7 +99,7 @@ export const projects = [
     },
     images: [
       './assets/stones/stonesglass.jpg',
-      './assets/stones/Hardware.png',
+      './assets/stones/Hardware.webp',
       './assets/stones/me_and_bro.jpg'
     ],
     video: 'https://www.youtube.com/embed/OyGkRxP59OI',
@@ -158,7 +158,7 @@ export const projects = [
   {
     id: 6,
     title: 'Stroke Risk ML Model',
-    image: './assets/Stroke Risk ML Model/decision_tree.png',
+    image: './assets/Stroke Risk ML Model/decision_tree.webp',
     highlight: 'ML coursework, Yonsei University',
     description: 'A model to predict stroke risk, made for an ML course at Yonsei University in Seoul.',
     creator:
