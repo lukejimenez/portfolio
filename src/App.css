@@ -308,7 +308,9 @@ body {
 .projects-grid {
   display: grid;
   /* grid-template-columns: repeat(auto-fit, minmax(220px,1fr));  */
-  grid-template-columns: repeat(auto-fit, minmax(400px,1fr)); 
+  /* tiles cap at 410px (10% under the old ~456px) and the row stays centered */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 410px));
+  justify-content: center;
   gap: var(--gap);
 }
 

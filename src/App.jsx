@@ -483,14 +483,12 @@ function About() {
       <div className="about__body">
         <div className="about__text">
           <p>
-            I study Computer Science (specializing in HCI) and Cognitive
-            Science at the University of Chicago, graduating in March 2027.
-            I'm looking for roles at the intersection of software and
-            hardware: robotics, embedded, test and integration, or process
-            engineering.
+            I’m Luke Jimenez, a fourth-year student at the University of
+            Chicago studying Computer Science with a specialization in
+            human-computer interaction.
           </p>
           <p>
-            I've published at CHI and UIST, built robotic systems at{" "}
+            I’ve published at CHI and UIST, built robotic systems at{" "}
             <a
               href="https://www.axlab.cs.uchicago.edu/"
               target="_blank"
@@ -498,15 +496,17 @@ function About() {
             >
               AxLab
             </a>
-            , including a 24-robot swarm that won Best Demo, and shipped
-            production AI features at Relativity. Outside of work, I
-            climb, play saxophone and piano, and make maps. Open to a
-            conversation if your team is hiring.
+            , and shipped production AI features at Relativity.
+          </p>
+          <p>
+            I graduate this coming March and am looking for full-time roles
+            in Software Engineering and Interaction Design. If your team is
+            hiring, please reach out!
           </p>
         </div>
         <img
           className="about__photo"
-          src={`${import.meta.env.BASE_URL}assets/candid.jpeg`}
+          src={`${import.meta.env.BASE_URL}assets/headshot.jpeg`}
           alt="Luke Jimenez"
           loading="lazy"
           decoding="async"

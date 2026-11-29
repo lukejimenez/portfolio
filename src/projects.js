@@ -126,6 +126,26 @@ export const projects = [
     credits: ['Photos taken by Ken Nakagaki.']
   },
   {
+    id: 6,
+    title: 'Finite for YouTube',
+    image: './assets/finite/home.jpg',
+    imageFit: 'contain',
+    highlight: 'Published Firefox extension',
+    layout: 'story',
+    description:
+      'Built and published a Firefox extension that replaces the endless YouTube feed with a short daily list of videos.',
+    images: ['./assets/finite/home.jpg'],
+    story: [
+      'Finite for YouTube makes YouTube finite. Instead of an infinite scroll, the home page shows a frozen grid of a small number of recommended videos each day (nine by default, and you choose the number). Once you’ve seen your list, you find videos yourself by searching.',
+      'It also removes ads and other distractions: the watch page drops suggestions, live chat and end-screen recommendations, and Shorts can be hidden. Settings such as videos per day, grid width and the daily reset hour are available from the toolbar icon and apply immediately.',
+      'Everything runs locally in the browser with plain JavaScript and CSS, and nothing is sent anywhere. I published it on the Firefox Add-ons store.'
+    ],
+    links: [
+      { title: 'Firefox Add-ons', url: 'https://addons.mozilla.org/en-US/firefox/addon/finite-for-youtube/' },
+      { title: 'GitHub', url: 'https://github.com/lukejimenez/finite-for-youtube' }
+    ]
+  },
+  {
     id: 3,
     title: 'STONEs',
     image: './assets/stones/stones1.jpg',
