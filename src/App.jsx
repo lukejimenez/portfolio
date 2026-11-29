@@ -1,5 +1,5 @@
 // App.jsx
-import React, { useState, useRef, useLayoutEffect, useEffect } from "react";
+import React, { useState, useRef, useLayoutEffect, useEffect, useCallback, lazy, Suspense } from "react";
 import "./App.css";
 import { projects } from "./projects";
 
@@ -17,14 +17,34 @@ function ProjectCard({ project, onClick }) {
         if (e.key === "Enter" || e.key === " ") onClick(project);
       }}
     >
-      <img
-        className="project-card__img"
-        src={project.image}
-        alt={project.title}
-        loading="lazy"
-        decoding="async"
-      />
-      <div className="project-card__overlay">
+      <div
+        className={`project-card__media${
+          project.imageFit === "contain" ? " project-card__media--contain" : ""
+        }`}
+      >
+        <img
+          className="project-card__img"
+          src={project.image}
+          alt={project.title}
+          loading="lazy"
+          decoding="async"
+        />
+        {/* Preview clip autoplays (muted, looping) over the still image. */}
+        {project.previewVideo && (
+          <video
+            className="project-card__video"
+            src={project.previewVideo}
+            poster={project.image}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+          />
+        )}
+      </div>
+      <div className="project-card__caption">
         <h3 className="project-card__title">{project.title}</h3>
         {project.highlight && (
           <p className="project-card__highlight">{project.highlight}</p>
@@ -85,10 +105,63 @@ function Lightbox({ image, onClose }) {
 }
 
 /* -------------------------
+   Interactive demo (click to load)
+   The demo code and p5 are only downloaded after the visitor presses start.
+------------------------- */
+const DEMOS = {
+  sketchAndRepeat: lazy(() => import("./sketches/sketchAndRepeat/SketchAndRepeat.jsx")),
+  torusSlice: lazy(() => import("./sketches/torusSlice/TorusSlice.jsx")),
+};
+
+function InteractiveDemo({ demo }) {
+  const [open, setOpen] = useState(false);
+  const Demo = DEMOS[demo.id];
+  if (!Demo) return null;
+
+  return (
+    <section className="demo">
+      {demo.intro ? (
+        <p className="demo__desc">{demo.intro}</p>
+      ) : (
+        <>
+          <h3 className="demo__title">{demo.title}</h3>
+          {demo.description && <p className="demo__desc">{demo.description}</p>}
+        </>
+      )}
+      {!open ? (
+        <button className="demo__start" onClick={() => setOpen(true)}>
+          ▶ {demo.cta || "Try it"}
+        </button>
+      ) : (
+        <>
+          <Suspense fallback={<p className="demo__loading">Loading…</p>}>
+            <Demo />
+          </Suspense>
+          <button className="back-link" onClick={() => setOpen(false)}>
+            Close demo
+          </button>
+        </>
+      )}
+    </section>
+  );
+}
+
+/* -------------------------
    Project Detail
 ------------------------- */
 function ProjectDetail({ project, onBack }) {
   const [zoomed, setZoomed] = useState(null);
+
+  // Esc goes back, unless the lightbox is open (it handles Esc itself).
+  useEffect(() => {
+    if (zoomed) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") onBack();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [zoomed, onBack]);
+
   if (!project) return null;
 
   const zoomProps = (src, alt) => ({
@@ -106,16 +179,125 @@ function ProjectDetail({ project, onBack }) {
     },
   });
 
+  const mediaBlock = project.video ? (
+    <div className="video-wrapper">
+      <iframe
+        src={project.video}
+        title={`${project.title} video`}
+        frameBorder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+      />
+    </div>
+  ) : project.image ? (
+    <div className="image-wrapper">
+      <img {...zoomProps(project.image, `${project.title} preview`)} />
+    </div>
+  ) : null;
+
+  const demos =
+    project.interactive &&
+    [].concat(project.interactive).map((demo) => (
+      <InteractiveDemo key={demo.id} demo={demo} />
+    ));
+
+  const contributions = project.contributions && (
+    <div className="contributions">
+      <strong>{project.contributionsHeading || "Contributions:"}</strong>
+      <ul>
+        {project.contributions.map((c, i) => (
+          <li key={i}>{c}</li>
+        ))}
+      </ul>
+    </div>
+  );
+
+  const gallery = project.images && project.images.length > 0 && (
+    <div className="gallery">
+      <div className="image-gallery">
+        {project.images.map((img, i) => (
+          <img
+            key={i}
+            {...zoomProps(img, `${project.title} gallery ${i}`)}
+            loading="lazy"
+            decoding="async"
+          />
+        ))}
+      </div>
+    </div>
+  );
+
+  const linkRow = project.links && (
+    <p className="detail-links">
+      {project.links.map((l) => (
+        <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">
+          {l.title}
+        </a>
+      ))}
+    </p>
+  );
+
+  // "story" layout: title, tagline, co-creators, photos, a short overview, then
+  // the work told in order (each demo introduced by a paragraph), contributions,
+  // links and video. A project without photos shows its card image instead.
+  if (project.layout === "story") {
+    const topMedia = gallery || (!project.video && mediaBlock);
+    return (
+      <section className="project-detail project-detail--story">
+        <h2 className="detail-title">{project.title}</h2>
+        <p className="detail-subtitle">{project.description}</p>
+        {project.coCreators && (
+          <p className="detail-meta detail-meta--cocreators">
+            <strong>Co-creators:</strong> {project.coCreators.join(", ")}
+          </p>
+        )}
+        {project.exhibitionCollaborators && (
+          <p className="detail-meta detail-meta--cocreators">
+            <strong>Exhibit collaborators:</strong>{" "}
+            {project.exhibitionCollaborators.join(", ")}
+          </p>
+        )}
+        {project.dates && (
+          <p className="detail-meta">
+            <strong>Dates:</strong> {project.dates}
+          </p>
+        )}
+        {project.tools && (
+          <p className="detail-meta">
+            <strong>Tools:</strong> {project.tools.join(", ")}
+          </p>
+        )}
+        {topMedia}
+        {project.story &&
+          project.story.map((para, i) => (
+            <p key={i} className="story-text">
+              {typeof para === "string" ? (
+                para
+              ) : (
+                <>
+                  <strong>{para.lead}</strong> {para.text}
+                </>
+              )}
+            </p>
+          ))}
+        {project.videoAfterStory && project.video && mediaBlock}
+        {demos}
+        {contributions}
+        {linkRow}
+        {!project.videoAfterStory && project.video && mediaBlock}
+        {project.credits && <p className="credits">{project.credits.join(" ")}</p>}
+
+        <button className="back-link" onClick={onBack}>
+          ← All projects
+        </button>
+
+        {zoomed && <Lightbox image={zoomed} onClose={() => setZoomed(null)} />}
+      </section>
+    );
+  }
+
   return (
     <section className="project-detail">
-      <button
-        className="back-btn"
-        onClick={onBack}
-        aria-label="Back to projects"
-      >
-        ← Back
-      </button>
-
       <h2 className="detail-title">{project.title}</h2>
       <p className="detail-subtitle">{project.description}</p>
 
@@ -135,6 +317,11 @@ function ProjectDetail({ project, onBack }) {
           <img {...zoomProps(project.image, `${project.title} preview`)} />
         </div>
       ) : null}
+
+      {project.interactive &&
+        [].concat(project.interactive).map((demo) => (
+          <InteractiveDemo key={demo.id} demo={demo} />
+        ))}
 
       {/* meta */}
       {project.creator && (
@@ -226,6 +413,10 @@ function ProjectDetail({ project, onBack }) {
         <p className="credits">{project.credits.join(" ")}</p>
       )}
 
+      <button className="back-link" onClick={onBack}>
+        ← All projects
+      </button>
+
       {zoomed && <Lightbox image={zoomed} onClose={() => setZoomed(null)} />}
     </section>
   );
@@ -234,26 +425,34 @@ function ProjectDetail({ project, onBack }) {
 /* -------------------------
    Nav
 ------------------------- */
-function Nav() {
+function Nav({ page, onNavigate }) {
+  const go = (id) => (e) => {
+    e.preventDefault();
+    onNavigate(id);
+  };
+  const tab = (id, label) => (
+    <a
+      href={id === "about" ? "#about" : window.location.pathname}
+      onClick={go(id)}
+      className={page === id ? "is-active" : undefined}
+      aria-current={page === id ? "page" : undefined}
+    >
+      {label}
+    </a>
+  );
   return (
     <nav className="site-nav">
-      <a
-        className="site-nav__brand"
-        href="#hero"
-        onClick={(e) => {
-          // scroll-padding would stop short of the top, so scroll there directly
-          e.preventDefault();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-      >
+      <a className="site-nav__brand" href={window.location.pathname} onClick={go("projects")}>
         Luke Jimenez
+        <span className="site-nav__brand-suffix">'s Portfolio</span>
       </a>
       <div className="site-nav__links">
-        <a href="#about">About</a>
+        {tab("projects", "Projects")}
+        {tab("about", "About")}
+        {/* Hidden for now:
         <a href="#experience">Experience</a>
         <a href="#education">Education</a>
-        <a href="#projects">Projects</a>
-        <a href="#contact">Contact</a>
+        */}
       </div>
     </nav>
   );
@@ -284,42 +483,25 @@ function About() {
       <div className="about__body">
         <div className="about__text">
           <p>
-            I study Computer Science and Cognitive Science at the University
-            of Chicago, a school that trains you to question the premise
-            before you accept the assignment. That instinct is why I ended
-            up in a robotics lab instead of just a research lab.
+            I study Computer Science (specializing in HCI) and Cognitive
+            Science at the University of Chicago, graduating in March 2027.
+            I'm looking for roles at the intersection of software and
+            hardware: robotics, embedded, test and integration, or process
+            engineering.
           </p>
           <p>
-            At{" "}
+            I've published at CHI and UIST, built robotic systems at{" "}
             <a
               href="https://www.axlab.cs.uchicago.edu/"
               target="_blank"
               rel="noopener noreferrer"
             >
               AxLab
-            </a>{" "}
-            — run by Ken Nakagaki, an MIT Media Lab alum — I don't just
-            publish papers, I build things people can touch: a 24-robot
-            swarm that took Best Demo at UIST, a handheld drawing robot
-            headed to CHI, a kinetic sculpture that ran the floor at the
-            Museum of Science and Industry for five months, another that
-            stood in front of 112,000 people at Ars Electronica. The work
-            has to survive contact with actual humans in actual rooms,
-            which is a different, harder bar than "it worked on my
-            machine."
-          </p>
-          <p>
-            I also know how to ship inside a company that isn't a lab. At
-            Relativity, I rebuilt a content pipeline that cut a multi-week
-            process to under a day, and owned the release end-to-end —
-            rollout plan, health checks, feature flags, the whole
-            unglamorous part nobody puts in a demo reel.
-          </p>
-          <p>
-            Outside of that: I climb. I like the kind of problem where the
-            solution is also physical — where your hands and your judgment
-            are both on the line at once, which is probably why the lab
-            work suits me.
+            </a>
+            , including a 24-robot swarm that won Best Demo, and shipped
+            production AI features at Relativity. Outside of work, I
+            climb, play saxophone and piano, and make maps. Open to a
+            conversation if your team is hiring.
           </p>
         </div>
         <img
@@ -349,24 +531,6 @@ function Experience() {
           </h3>
           <span className="entry__dates">Jun 2026 – Aug 2026</span>
         </div>
-        <ul className="entry__bullets">
-          <li>
-            Replaced manual search-index rebuilds with live web retrieval
-            (C#/.NET), cutting AI-assistant content refresh from weeks to
-            under 24 hours — projected to save $100K/year in engineering
-            time.
-          </li>
-          <li>
-            Owned the production release end-to-end: rollout plan,
-            automated health-check gating, global rollout behind
-            LaunchDarkly feature flags.
-          </li>
-          <li>
-            Built an LLM evaluation harness (automated graders + human
-            rubrics) to drive model/prompt decisions; diagnosed defects
-            using Grafana, Prometheus, and New Relic.
-          </li>
-        </ul>
       </div>
 
       <div className="entry">
@@ -374,16 +538,8 @@ function Experience() {
           <h3 className="entry__title">
             Undergraduate Researcher — AxLab (Actuated Experience Lab)
           </h3>
-          <span className="entry__dates">Jun 2024 – Present</span>
+          <span className="entry__dates">Jun 2024 – May 2026</span>
         </div>
-        <ul className="entry__bullets">
-          <li>
-            Building end-to-end systems for HCI research on tangible,
-            actuated interfaces — user-facing apps, backend services, and
-            real-time hardware control. (Specific projects live in
-            Projects, below.)
-          </li>
-        </ul>
       </div>
     </section>
   );
@@ -399,11 +555,10 @@ function Education() {
       <div className="entry">
         <div className="entry__header">
           <h3 className="entry__title">University of Chicago</h3>
-          <span className="entry__dates">Sept 2023 – Jun 2027</span>
+          <span className="entry__dates">Sept 2023 – Mar 2027</span>
         </div>
         <p className="entry__subtitle">
-          B.S. Computer Science, B.A. Cognitive Science
-        </p>
+          B.S. Computer Science (spec. HCI), Minor in Cognitive Science        </p>
       </div>
     </section>
   );
@@ -417,7 +572,7 @@ function Contact() {
     <section id="contact" className="contact">
       <h2 className="section-title">Contact</h2>
       <div className="contact__links">
-        <a href="mailto:lukejimenez@uchicago.edu">Email</a>
+        <a href="mailto:jimenezluken@gmail.com">Email</a>
         <a
           href="https://www.linkedin.com/in/luke-jimenez/"
           target="_blank"
@@ -447,47 +602,90 @@ function Contact() {
 /* -------------------------
    APP
 ------------------------- */
-export default function App() {
-  const [selectedProject, setSelectedProject] = useState(null);
-  const homeScrollY = useRef(0);
+// The current page lives in the URL so reloads (or the dev server re-optimizing
+// a dependency) land on the same page and Back/Forward work:
+//   (no hash) -> Projects, #about -> About, #project-<id> -> a project.
+const projectFromHash = () => {
+  const m = window.location.hash.match(/^#project-(\d+)$/);
+  return m ? projects.find((p) => String(p.id) === m[1]) || null : null;
+};
+const pageFromHash = () => (window.location.hash === "#about" ? "about" : "projects");
+const homeUrl = () => window.location.pathname + window.location.search;
 
-  // Open a project at its top; return to where the homepage was left.
-  // 'instant' overrides the smooth scrolling set in CSS.
+export default function App() {
+  const [selectedProject, setSelectedProject] = useState(projectFromHash);
+  const [page, setPage] = useState(pageFromHash); // 'projects' | 'about'
+  const gridScrollY = useRef(0); // where the Projects grid was left
+  const openedFromGrid = useRef(false); // true when this project was opened by a click (so Back can pop history)
+
+  // Back/Forward (and any hash change) re-syncs everything from the URL
+  useEffect(() => {
+    const onPop = () => {
+      setSelectedProject(projectFromHash());
+      setPage(pageFromHash());
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  // Return to the grid: pop the history entry we pushed when the project was
+  // opened, or (if the page was loaded straight onto a project) just clear the hash.
+  const leaveProject = useCallback(() => {
+    if (openedFromGrid.current) {
+      openedFromGrid.current = false;
+      window.history.back(); // the popstate handler clears the project
+    } else {
+      window.history.replaceState(null, '', homeUrl());
+      setSelectedProject(null);
+    }
+  }, []);
+
+  // Projects and About open at the top; the grid restores where it was left
+  // after viewing a project. 'instant' overrides the smooth scrolling in CSS.
   useLayoutEffect(() => {
-    const top = selectedProject ? 0 : homeScrollY.current;
+    const top = selectedProject || page === 'about' ? 0 : gridScrollY.current;
     window.scrollTo({ top, behavior: 'instant' });
-  }, [selectedProject]);
+  }, [selectedProject, page]);
+
+  // Top-bar tabs
+  const navigate = (id) => {
+    const onThatPage = !selectedProject && page === id;
+    if (onThatPage) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (!selectedProject && page === 'projects') gridScrollY.current = window.scrollY;
+    if (id === 'projects') gridScrollY.current = 0;
+    openedFromGrid.current = false;
+    window.history.pushState(null, '', id === 'about' ? '#about' : homeUrl());
+    setSelectedProject(null);
+    setPage(id);
+  };
 
   const openProject = (project) => {
-    homeScrollY.current = window.scrollY;
+    gridScrollY.current = window.scrollY;
+    openedFromGrid.current = true;
+    window.history.pushState(null, '', `#project-${project.id}`);
     setSelectedProject(project);
   };
 
   return (
     <>
-    <Nav />
+    <Nav page={selectedProject ? 'projects' : page} onNavigate={navigate} />
     <div className="App">
-      {!selectedProject ? (
+      {selectedProject ? (
+        <ProjectDetail project={selectedProject} onBack={leaveProject} />
+      ) : page === 'about' ? (
         <>
-          <Hero />
           <About />
-          <Experience />
-          <Education />
-          <section id="projects" className="projects-section">
-            <h2 className="section-title">Projects</h2>
-            <ProjectGrid
-              projects={projects}
-              onCardClick={openProject}
-            />
-          </section>
           <Contact />
         </>
       ) : (
-        <ProjectDetail
-          project={selectedProject}
-          onBack={() => setSelectedProject(null)}
-        />
+        <section className="projects-section" aria-label="Projects">
+          <ProjectGrid projects={projects} onCardClick={openProject} />
+        </section>
       )}
+      {/* Hidden for now: <Hero />, <Experience />, <Education /> */}
     </div>
     </>
   );

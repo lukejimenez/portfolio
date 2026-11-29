@@ -6,13 +6,18 @@
 ============================ */
 :root{
   /* Colors */
-  --light: #fafafa;
-  --dark: #333333;
-  --shadow-dark: rgba(0,0,0,0.5);
-  --muted: #777777;
-  --muted-dark: #555555;
-  --accent: #0077cc;      /* main link / button color */
-  --danger: #d9534f;
+  /* Dark theme. Names are historical: --light is the page background,
+     --dark is the main text color. */
+  color-scheme: dark;
+  --light: #0e0e10;
+  --dark: #ededf0;
+  --surface: #1a1a1d;     /* cards */
+  --line: rgba(255,255,255,0.10);
+  --shadow-dark: rgba(0,0,0,0.6);
+  --muted: #ffffff;
+  --muted-dark: #ffffff;
+  --accent: #4da3ff;      /* main link / button color */
+  --danger: #ff6b66;
 
   /* Spacing scale */
   --space-xs: 0.25rem;
@@ -32,8 +37,9 @@
 
   /* Layout */
   --container-max-width: 1000px;
+  --page-width: 704px; /* About and project pages share this reading column */
   --container-padding: 2rem;
-  --radius: 12px;
+  --radius: 0;
   --card-height: 250px;
   --gap: 1.5rem;
   --shadow-1: 0 4px 12px var(--shadow-dark);
@@ -80,13 +86,19 @@ body {
   height: var(--nav-height);
   padding: 0 max(var(--container-padding), calc((100vw - var(--container-max-width)) / 2 + var(--container-padding)));
   background: var(--light);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid var(--line);
 }
 
 .site-nav__brand {
   color: var(--dark);
   text-decoration: none;
   font-weight: 600;
+}
+
+.site-nav__brand { white-space: nowrap; }
+/* on narrow screens, keep just the name so the nav links fit */
+@media (max-width: 520px) {
+  .site-nav__brand-suffix { display: none; }
 }
 
 .site-nav__links {
@@ -102,6 +114,12 @@ body {
 
 .site-nav__links a:hover {
   color: var(--accent);
+}
+
+.site-nav__links a.is-active {
+  color: var(--dark);
+  border-bottom: 1px solid var(--accent);
+  padding-bottom: 2px;
 }
 
 /* ============================
@@ -136,7 +154,7 @@ body {
    ABOUT
 ============================ */
 .about {
-  max-width: 680px;
+  max-width: var(--page-width);
   margin: 0 auto var(--space-xl) auto;
   text-align: left;
 }
@@ -280,6 +298,7 @@ body {
 /* small responsive helper */
 @media (max-width: 600px) {
   .App { padding: 1.25rem; }
+  .site-nav { padding: 0 1.25rem; } /* same side margin as the page content */
   :root { --card-height: 200px; }
 }
 
@@ -295,56 +314,63 @@ body {
 
 .project-card {
   position: relative;
-  border-radius: var(--radius);
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  padding: .75rem;
+  background: var(--surface);
+  color: var(--dark);
+  border: 1px solid var(--line);
   cursor: pointer;
   transition: transform .18s ease, box-shadow .18s ease;
-  background: var(--light);
-  box-shadow: var(--shadow-1);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+.project-card:hover,
+.project-card:focus-visible {
+  transform: translateY(-6px);
+  border-color: var(--accent);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.6);
+  outline: none;
 }
 
-/* image area */
-.project-card__img {
-  width:100%;
-  height: var(--card-height);
+/* media frame: still image with the autoplaying clip layered on top */
+.project-card__media {
+  position: relative;
+  aspect-ratio: 16 / 9; /* matches the 960x540 preview clips, so they're never cropped */
+  overflow: hidden;
+  background: #000;
+}
+.project-card__img,
+.project-card__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  display:block;
+  display: block;
+}
+.project-card__video { pointer-events: none; }
+/* show the whole image (letterboxed) and fill the rest with the card color */
+.project-card__media--contain { background: var(--surface); }
+.project-card__media--contain .project-card__img { object-fit: contain; }
+@media (prefers-reduced-motion: reduce) {
+  .project-card__video { display: none; }
 }
 
-/* hover */
-.project-card:hover { transform: translateY(-6px); box-shadow: 0 8px 20px --dark; }
-
-/* gradient overlay for title readability */
-.project-card::after {
-  content:"";
-  position:absolute; left:0; right:0; bottom:0;
-  height:40%;
-  background: linear-gradient(to top, var(--dark), transparent);
-  pointer-events:none;
+/* title + highlight, centered, part of the clickable card */
+.project-card__caption {
+  text-align: center;
+  padding: .25rem .5rem .5rem;
 }
-
-/* title + highlight overlay */
-.project-card__overlay {
-  position:absolute;
-  bottom: .75rem;
-  left: .75rem;
-  right: .75rem;
-  z-index:1;
-}
-
 .project-card__title {
-  margin:0;
-  color: var(--light);
-  font-weight:600;
-  text-shadow: 0 1px 3px var(--shadow-dark);
+  margin: 0;
+  color: var(--dark);
+  font-weight: 600;
   font-size: var(--text-md);
 }
-
 .project-card__highlight {
-  margin: .15rem 0 0 0;
-  color: var(--light);
-  opacity: 0.85;
-  text-shadow: 0 1px 3px var(--shadow-dark);
+  margin: .25rem 0 0 0;
+  color: var(--muted);
   font-size: var(--text-sm);
 }
 
@@ -353,21 +379,24 @@ body {
    - use explicit classes for each element so style is predictable
 ============================ */
 .project-detail {
-  max-width: 800px;
+  max-width: var(--page-width);
   margin:0 auto;
   text-align:left;
-  padding: var(--space-md);
+  padding: 0 0 var(--space-md); /* no top/side padding: title, text and media share one edge, level with the About title */
 }
 
-.back-btn {
+/* quiet text link at the bottom of a project page */
+.back-link {
+  display: block;
+  margin-top: var(--space-xl);
+  padding: 0;
   background: none;
   border: none;
-  color: var(--accent);
+  color: var(--muted);
   cursor: pointer;
-  font-size: var(--text-md);
-  margin-bottom: var(--space-lg);
+  font-size: var(--text-sm);
 }
-.back-btn:hover { text-decoration: underline; }
+.back-link:hover { color: var(--accent); text-decoration: underline; }
 
 /* title & subtitle */
 .detail-title { font-size: var(--text-xl); margin-bottom: var(--space-sm);}
@@ -386,6 +415,16 @@ body {
   font-size: var(--text-md); color: var(--dark); font-weight:600; margin-right:var(--space-xs); 
 }
 
+/* story layout: list headings ("Further contributions…", "My contributions:") are plain body text */
+.project-detail--story .contributions {
+  font-size: 1rem;
+}
+.project-detail--story .contributions strong {
+  font-size: inherit;
+  font-weight: 400;
+  color: inherit;
+}
+
 /* bullets for each contribution */
 .contributions ul {
   padding-left: var(--space-md); /* indent for bullets */
@@ -401,14 +440,19 @@ body {
 /* gallery */
 .gallery { margin-top: var(--space-lg); }
 .image-gallery {
-  column-count: 2;
-  column-gap: var(--space-md);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
 }
 .image-gallery img {
   width: 100%;
-  margin-bottom: var(--space-sm);
-  border-radius: 8px;
-  break-inside: avoid;
+  background: #fff; /* transparent diagrams have dark labels */
+}
+/* first photo spans the row; the rest sit side by side at equal height */
+.image-gallery img:first-child { grid-column: 1 / -1; }
+.image-gallery img:not(:first-child) { aspect-ratio: 4 / 3; object-fit: contain; }
+@media (max-width: 600px) {
+  .image-gallery { grid-template-columns: 1fr; }
 }
 
 /* image / video preview */
@@ -479,4 +523,213 @@ body {
   font-size: 2.5rem;
   line-height: 1;
   cursor: pointer;
+}
+
+/* ============================
+   INTERACTIVE DEMO (click to load)
+============================ */
+.demo {
+  margin: var(--space-xl) 0;
+  text-align: left;
+}
+.demo__title { font-size: var(--text-lg); margin: 0 0 var(--space-sm); }
+.demo__desc { color: var(--muted); line-height: 1.5; margin: 0 0 var(--space-md); }
+.demo__loading { color: var(--muted); }
+
+.demo__start {
+  display: block;
+  width: 100%;
+  padding: 3rem 1rem;
+  background: var(--surface);
+  color: var(--dark);
+  border: 1px solid var(--line);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .18s ease, transform .18s ease;
+}
+.demo__start:hover,
+.demo__start:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+/* ---- Sketch & Repeat ---- */
+.sar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+  align-items: flex-start;
+  padding: var(--space-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  outline: none;
+}
+.sar:focus-visible { border-color: var(--accent); }
+
+.sar__canvas {
+  flex: 1 1 320px;
+  min-width: 0;
+  max-width: 460px;
+  line-height: 0; /* no gap under the canvas */
+}
+.sar__canvas canvas { display: block; width: 100%; height: auto; max-width: 100%; }
+
+.sar__controls {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+}
+
+.sar__slider {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr 3rem;
+  align-items: center;
+  gap: .6rem;
+  color: var(--muted-dark);
+  font-size: var(--text-sm);
+}
+.sar__slider input[type="range"] { width: 100%; accent-color: var(--accent); }
+.sar__slider output { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.sar__label {
+  margin-top: .4rem;
+  font-size: .75rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sar__presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .5rem;
+}
+.sar__preset {
+  padding: 0;
+  background: #f0f0f0;
+  border: 2px solid transparent;
+  cursor: pointer;
+  aspect-ratio: 1;
+  line-height: 0;
+}
+.sar__preset img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sar__preset:hover { border-color: var(--muted); }
+.sar__preset.is-selected { border-color: var(--accent); }
+
+.sar__actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .5rem;
+  margin-top: .6rem;
+}
+.sar__actions button {
+  padding: .6rem .25rem;
+  background: var(--light);
+  color: var(--dark);
+  border: 1px solid var(--line);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.sar__actions button:hover:not(:disabled) { border-color: var(--accent); }
+.sar__actions button:disabled { opacity: .4; cursor: not-allowed; }
+.sar__actions button.is-on { background: var(--accent); color: #000; border-color: var(--accent); }
+
+/* ---- Triangular torus slice viewer ---- */
+.tor {
+  padding: var(--space-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-align: left;
+}
+.tor__canvas { line-height: 0; }
+.tor__canvas canvas { display: block; width: 100%; height: auto; max-width: 100%; }
+
+.tor__hud {
+  min-height: 5.6rem; /* room for the 4 selection lines, so the layout doesn't jump */
+  margin-top: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  color: var(--dark);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.tor__hud span {
+  display: inline-block;
+  min-width: 8.5rem;
+  color: var(--muted);
+}
+.tor__hint { color: var(--muted); line-height: 1.5; }
+
+.tor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: var(--space-sm);
+}
+.tor__actions button {
+  padding: .5rem .8rem;
+  background: var(--light);
+  color: var(--dark);
+  border: 1px solid var(--line);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.tor__actions button:hover:not(:disabled) { border-color: var(--accent); }
+.tor__actions button:disabled { opacity: .4; cursor: not-allowed; }
+.tor__actions button.is-on { background: var(--accent); color: #000; border-color: var(--accent); }
+
+.tor__help { margin: var(--space-md) 0 0; color: var(--muted); font-size: .8rem; }
+
+/* row of external links under a project (e.g. CHI 2026 · AxLab · Hackaday) */
+.detail-links { display: flex; flex-wrap: wrap; gap: var(--space-md) var(--space-lg); margin: var(--space-lg) 0 var(--space-md); }
+.detail-links a { color: var(--accent); text-decoration: none; font-size: var(--text-md); }
+.detail-links a:hover { text-decoration: underline; }
+
+/* story layout: photos, demo buttons and the video share one centered width */
+.project-detail--story { --media-width: 70%; }
+.project-detail--story .gallery,
+.project-detail--story .demo__start,
+.project-detail--story .image-wrapper,
+.project-detail--story .video-wrapper {
+  width: var(--media-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.project-detail--story .image-wrapper img { width: 100%; }
+
+/* story layout: the co-creators line reads as body text (same size and color
+   as the paragraphs below), with the label at regular weight too */
+.project-detail--story .detail-meta {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.project-detail--story .detail-meta--cocreators {
+  color: rgba(255, 255, 255, 0.6);
+}
+.project-detail--story .detail-meta strong {
+  font-size: inherit;
+  font-weight: 400;
+  color: inherit;
+}
+
+/* story layout: demo start buttons are 20% smaller than the video width/height/text */
+.project-detail--story .demo__start {
+  width: calc(var(--media-width) * 0.8);
+  padding: 2.4rem 0.8rem;
+  font-size: 1.2rem;
+}
+
+/* story layout: paragraphs between the photos and the demos/contributions */
+.story-text { color: var(--muted); line-height: 1.5; margin: var(--space-lg) 0 var(--space-md); }
+
+/* story layout: list headings ("Further contributions…", "My contributions:") are regular weight, like body text */
+.project-detail--story .contributions strong {
+  font-weight: 400;
+  color: inherit;
 }
