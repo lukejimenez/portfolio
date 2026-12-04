@@ -1,5 +1,5 @@
 // App.jsx
-import React, { useState, useRef, useLayoutEffect, useEffect, useCallback, lazy, Suspense } from "react";
+import React, { Fragment, useState, useRef, useLayoutEffect, useEffect, useCallback, lazy, Suspense } from "react";
 import "./App.css";
 import { projects } from "./projects";
 
@@ -241,7 +241,7 @@ function ProjectDetail({ project, onBack }) {
   // the work told in order (each demo introduced by a paragraph), contributions,
   // links and video. A project without photos shows its card image instead.
   if (project.layout === "story") {
-    const topMedia = gallery || (!project.video && mediaBlock);
+    const topMedia = gallery || (!project.video && !project.hideTopMedia && mediaBlock);
     return (
       <section className="project-detail project-detail--story">
         <h2 className="detail-title">{project.title}</h2>
@@ -270,16 +270,48 @@ function ProjectDetail({ project, onBack }) {
         {topMedia}
         {project.story &&
           project.story.map((para, i) => (
-            <p key={i} className="story-text">
-              {typeof para === "string" ? (
-                para
-              ) : (
-                <>
-                  <strong>{para.lead}</strong> {para.text}
-                </>
+            <Fragment key={i}>
+              <p className="story-text">
+                {typeof para === "string" ? (
+                  para
+                ) : (
+                  <>
+                    {para.lead && <strong>{para.lead} </strong>}{para.text}
+                    {para.link && (
+                      <>
+                        {" "}
+                        <a href={para.link.url} target="_blank" rel="noopener noreferrer">
+                          {para.link.title}
+                        </a>
+                      </>
+                    )}
+                  </>
+                )}
+              </p>
+              {para.image && (
+                <div className={`story-figures${para.small ? " story-figures--small" : ""}`}>
+                  <img {...zoomProps(para.image, para.imageAlt || project.title)} loading="lazy" decoding="async" />
+                  {para.image2 && (
+                    <img {...zoomProps(para.image2, para.image2Alt || project.title)} loading="lazy" decoding="async" />
+                  )}
+                </div>
               )}
-            </p>
+            </Fragment>
           ))}
+        {project.bottomImages && (
+          // side by side at equal height: each image's share of the row is its aspect ratio
+          <div className="story-figures story-figures--row">
+            {project.bottomImages.map((img) => (
+              <img
+                key={img.src}
+                style={{ flex: img.ratio || 1 }}
+                {...zoomProps(img.src, img.alt)}
+                loading="lazy"
+                decoding="async"
+              />
+            ))}
+          </div>
+        )}
         {project.videoAfterStory && project.video && mediaBlock}
         {demos}
         {contributions}

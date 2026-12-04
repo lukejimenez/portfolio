@@ -133,16 +133,60 @@ export const projects = [
     highlight: 'Published Firefox extension',
     layout: 'story',
     description:
-      'Built and published a Firefox extension that replaces the endless YouTube feed with a short daily list of videos.',
+      'Built and published a Firefox extension that replaces YouTube\u2019s endless feed with a short daily list of videos.',
     images: ['./assets/finite/home.jpg'],
     story: [
-      'Finite for YouTube makes YouTube finite. Instead of an infinite scroll, the home page shows a frozen grid of a small number of recommended videos each day (nine by default, and you choose the number). Once you’ve seen your list, you find videos yourself by searching.',
+      'Finite for YouTube makes YouTube finite. Instead of an infinite scroll, the home page shows a frozen grid of a small number of recommended videos each day (nine by default, and you choose the number). Once you\u2019ve seen your list, you find videos yourself by searching.',
       'It also removes ads and other distractions: the watch page drops suggestions, live chat and end-screen recommendations, and Shorts can be hidden. Settings such as videos per day, grid width and the daily reset hour are available from the toolbar icon and apply immediately.',
-      'Everything runs locally in the browser with plain JavaScript and CSS, and nothing is sent anywhere. I published it on the Firefox Add-ons store.'
+      'It\u2019s built with plain JavaScript and CSS on the WebExtensions API (Manifest V3). Everything runs locally in the browser, and nothing is sent anywhere. I published it on the Firefox Add-ons store.'
     ],
     links: [
       { title: 'Firefox Add-ons', url: 'https://addons.mozilla.org/en-US/firefox/addon/finite-for-youtube/' },
       { title: 'GitHub', url: 'https://github.com/lukejimenez/finite-for-youtube' }
+    ]
+  },
+  {
+    id: 7,
+    title: 'AI Models & Data Analysis',
+    image: './assets/ml/stroke-tree.webp',
+    imageFit: 'contain',
+    highlight: 'Coursework: Yonsei University & UChicago',
+    layout: 'story',
+    hideTopMedia: true,
+    description:
+      'A collection of machine-learning and data-analysis notebooks from coursework in Python (scikit-learn, TensorFlow/Keras, pandas, NumPy).',
+    story: [
+      'These are notebooks from my coursework at Yonsei University (Seoul) and the University of Chicago, in cognitive science, machine learning and data science. I\u2019ve picked four that show the most range: a classical model, two neural networks, and analysis of a large real-world dataset.',
+      {
+        lead: 'Stroke risk prediction (Yonsei ML course final project).',
+        text: 'I built a decision-tree classifier in scikit-learn that predicts whether a patient has had a stroke from health and lifestyle features: age, hypertension, heart disease, glucose level, BMI, smoking status and more. I cleaned and encoded the data, split it into train and test sets, and evaluated the model with a confusion matrix. It reaches 67% test accuracy on a small sample of 455 patients, so I treat it as a learning exercise rather than a clinical tool. I also added a function that takes a person\u2019s details and returns a prediction.',
+        image: './assets/ml/stroke-tree.webp',
+        imageAlt: 'Visualization of the trained stroke-risk decision tree'
+      },
+      {
+        lead: 'Predicting human decisions with a neural network (UChicago, Cognitive Models).',
+        text: 'Using the CPC18 choice-prediction dataset, I trained a deep neural network (Keras) to predict which of two gambles a person would pick, given each gamble\u2019s payoffs and probabilities. The model predicts the choice correctly about 70% of the time on held-out data (confusion matrix below). I then analyzed which inputs mattered most (the high payoff of option B came out on top) and mapped the regions of the parameter space where it makes the most errors, which pointed to people\u2019s strong preference for certain gains that the model underweights.',
+        image: './assets/ml/cpc-confusion.webp',
+        imageAlt: 'Confusion matrix of predicted versus actual human choices',
+        image2: './assets/ml/cpc-features.webp',
+        image2Alt: 'Bar chart of feature importance for predicting decisions'
+      },
+      {
+        lead: 'Convolutional network on CIFAR-10 (UChicago, Cognitive Models).',
+        text: 'I trained a small CNN (two convolution layers, max-pooling and a dense layer) on CIFAR-10 to classify images into ten categories, reaching 64.6% test accuracy after five epochs. I then looked inside it: visualizing what each convolutional filter responds to for the same image, and how different images activate the same layer. Early layers pick up edges and shadows while later ones are more abstract, which I connected to hierarchical processing in human vision.',
+        image: './assets/ml/cifar-predictions.webp',
+        imageAlt: 'CNN predictions versus true labels on CIFAR-10 test images',
+        image2: './assets/ml/cifar-activations.webp',
+        image2Alt: 'Activations of the first convolutional layer for one image'
+      },
+,
+      {
+        lead: 'Chicago traffic crashes (UChicago, Data Science).',
+        text: 'I cleaned and analyzed the City of Chicago crash dataset (about 560,000 records): handling missing values, removing impossible speed limits, and charting crash frequency by weather and lighting conditions. I then fit a logistic-regression model to predict severe crashes. Only about 1.8% of crashes are severe, so despite 78% overall accuracy the model has low precision on severe crashes, and I wrote up why that class imbalance is the main problem.',
+        image: './assets/ml/chicago-conditions.webp',
+        imageAlt: 'Crash frequency by weather and lighting conditions'
+      },
+
     ]
   },
   {
